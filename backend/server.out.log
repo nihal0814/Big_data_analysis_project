@@ -1,0 +1,4 @@
+Loading dataset: C:\Users\nihal\Downloads\crimesight_fullstack\fullstack\Crimes_in_india_2001-2013.csv
+Loaded 9,840 rows from CSV. Best: Random Forest R2=0.993
+ * Serving Flask app 'app'
+ * Debug mode: off
