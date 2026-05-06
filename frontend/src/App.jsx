@@ -21,23 +21,23 @@ import {
 } from "recharts";
 
 const API = "http://localhost:5000/api";
-const TABS = ["Overview", "Heatmap", "Trends", "Model", "Predictions"];
+const TABS = ["Overview", "Heatmap", "Trends", "District", "Model", "Predictions"];
 const TOTAL_CRIME_KEY = "TOTAL IPC CRIMES";
 
-const BAR_COLORS = ["#d94a3a", "#ef9f27", "#2878bd", "#6d62c7", "#148a66", "#74716a"];
+const BAR_COLORS = ["#ff4f4f", "#ffb84d", "#4da6ff", "#9d8df1", "#2ee59d", "#94a3b8"];
 
 const riskTone = {
-  High: { bg: "#fff0ed", text: "#a3261d", line: "#d94a3a" },
-  Medium: { bg: "#fff5df", text: "#86520c", line: "#ef9f27" },
-  Low: { bg: "#eef8ec", text: "#276219", line: "#55a044" },
+  High: { bg: "rgba(255, 79, 79, 0.15)", text: "#ff8080", line: "#ff4f4f" },
+  Medium: { bg: "rgba(255, 184, 77, 0.15)", text: "#ffd699", line: "#ffb84d" },
+  Low: { bg: "rgba(46, 229, 157, 0.15)", text: "#8cf2c6", line: "#2ee59d" },
 };
 
 const featureColor = type =>
-  type === "Lag" ? "#2878bd" :
-  type === "Rolling" ? "#6d62c7" :
-  type === "Temporal" ? "#ef9f27" :
-  type === "Spatial" ? "#148a66" :
-  "#d94a3a";
+  type === "Lag" ? "#4da6ff" :
+  type === "Rolling" ? "#9d8df1" :
+  type === "Temporal" ? "#ffb84d" :
+  type === "Spatial" ? "#2ee59d" :
+  "#ff4f4f";
 
 function useAPI(endpoint) {
   const [data, setData] = useState(null);
@@ -45,6 +45,10 @@ function useAPI(endpoint) {
   const [error, setError] = useState(null);
 
   const load = useCallback(() => {
+    if (!endpoint) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     fetch(`${API}${endpoint}`)
@@ -140,7 +144,7 @@ function RiskBadge({ risk }) {
   return <span className="risk-badge" style={{ background: tone.bg, color: tone.text }}>{risk}</span>;
 }
 
-function Progress({ value, color = "#2878bd" }) {
+function Progress({ value, color = "#4da6ff" }) {
   return (
     <div className="progress">
       <div style={{ width: pct(value), background: color }} />
@@ -208,12 +212,12 @@ function OverviewTab() {
           <DataBlock query={weekly} label="Loading yearly trend">
             <ResponsiveContainer width="100%" height={278}>
               <LineChart data={weekly.data} margin={{ top: 8, right: 20, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#e6e4df" vertical={false} />
-                <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Line type="monotone" dataKey="actual" name="Actual" stroke="#2878bd" strokeWidth={3} dot={false} />
-                <Line type="monotone" dataKey="predicted" name="Predicted" stroke="#d94a3a" strokeWidth={3} dot={false} strokeDasharray="6 4" />
+                <Line type="monotone" dataKey="actual" name="Actual" stroke="#4da6ff" strokeWidth={3} dot={false} />
+                <Line type="monotone" dataKey="predicted" name="Predicted" stroke="#ff4f4f" strokeWidth={3} dot={false} strokeDasharray="6 4" />
               </LineChart>
             </ResponsiveContainer>
           </DataBlock>
@@ -246,9 +250,9 @@ function OverviewTab() {
           <DataBlock query={types} label="Loading crime categories">
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={types.data} layout="vertical" margin={{ left: 14, right: 16 }}>
-                <CartesianGrid stroke="#e6e4df" horizontal={false} />
-                <XAxis type="number" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis type="category" dataKey="type" width={132} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#403f3a" }} />
+                <CartesianGrid stroke="#334155" horizontal={false} />
+                <XAxis type="number" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis type="category" dataKey="type" width={132} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#cbd5e1" }} />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar dataKey="count" name="Count" radius={[0, 4, 4, 0]}>
                   {types.data?.map((_, i) => <Cell key={i} fill={BAR_COLORS[i % BAR_COLORS.length]} />)}
@@ -263,11 +267,11 @@ function OverviewTab() {
           <DataBlock query={yearly} label="Loading yearly totals">
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={yearly.data} margin={{ left: 0, right: 12 }}>
-                <CartesianGrid stroke="#e6e4df" vertical={false} />
-                <XAxis dataKey="hour" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="hour" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="count" name="Crimes" radius={[4, 4, 0, 0]} fill="#2878bd" />
+                <Bar dataKey="count" name="Crimes" radius={[4, 4, 0, 0]} fill="#4da6ff" />
               </BarChart>
             </ResponsiveContainer>
           </DataBlock>
@@ -465,12 +469,12 @@ function TrendsTab() {
           <DataBlock query={weekly} label="Loading trend">
             <ResponsiveContainer width="100%" height={330}>
               <LineChart data={trendData} margin={{ top: 10, right: 22, left: 0 }}>
-                <CartesianGrid stroke="#e6e4df" vertical={false} />
-                <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Line type="monotone" dataKey="actual" name="Actual" stroke="#2878bd" strokeWidth={3} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="predicted" name="Predicted" stroke="#d94a3a" strokeWidth={3} dot={{ r: 3 }} strokeDasharray="6 4" />
+                <Line type="monotone" dataKey="actual" name="Actual" stroke="#4da6ff" strokeWidth={3} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="predicted" name="Predicted" stroke="#ff4f4f" strokeWidth={3} dot={{ r: 3 }} strokeDasharray="6 4" />
               </LineChart>
             </ResponsiveContainer>
           </DataBlock>
@@ -481,9 +485,9 @@ function TrendsTab() {
           <DataBlock query={types} label="Loading categories">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={types.data} margin={{ right: 12 }}>
-                <CartesianGrid stroke="#e6e4df" vertical={false} />
-                <XAxis dataKey="type" interval={0} tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#74716a" }} />
-                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="type" interval={0} tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar dataKey="count" name="Count" radius={[4, 4, 0, 0]}>
                   {types.data?.map((_, i) => <Cell key={i} fill={BAR_COLORS[i % BAR_COLORS.length]} />)}
@@ -498,11 +502,11 @@ function TrendsTab() {
           <DataBlock query={yearly} label="Loading yearly volume">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={yearly.data} margin={{ right: 12 }}>
-                <CartesianGrid stroke="#e6e4df" vertical={false} />
-                <XAxis dataKey="hour" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="hour" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="count" name="Crimes" fill="#148a66" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" name="Crimes" fill="#2ee59d" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </DataBlock>
@@ -551,11 +555,11 @@ function ModelTab() {
           <DataBlock query={scatter} label="Loading scatter">
             <ResponsiveContainer width="100%" height={292}>
               <ScatterChart margin={{ top: 12, right: 18, bottom: 18, left: 0 }}>
-                <CartesianGrid stroke="#e6e4df" />
-                <XAxis dataKey="actual" name="Actual" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis dataKey="predicted" name="Predicted" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
+                <CartesianGrid stroke="#334155" />
+                <XAxis dataKey="actual" name="Actual" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis dataKey="predicted" name="Predicted" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                 <Tooltip content={<ChartTooltip />} />
-                <Scatter data={scatter.data} fill="#2878bd" fillOpacity={0.55} />
+                <Scatter data={scatter.data} fill="#4da6ff" fillOpacity={0.55} />
               </ScatterChart>
             </ResponsiveContainer>
           </DataBlock>
@@ -566,12 +570,12 @@ function ModelTab() {
           <DataBlock query={radar} label="Loading radar">
             <ResponsiveContainer width="100%" height={292}>
               <RadarChart data={radar.data}>
-                <PolarGrid stroke="#e6e4df" />
-                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: "#403f3a" }} />
+                <PolarGrid stroke="#334155" />
+                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: "#cbd5e1" }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} />
-                <Radar name="XGBoost" dataKey="xgb" stroke="#55a044" fill="#55a044" fillOpacity={0.18} />
-                <Radar name="Random Forest" dataKey="rf" stroke="#2878bd" fill="#2878bd" fillOpacity={0.14} />
-                <Radar name="Linear Reg." dataKey="lr" stroke="#74716a" fill="#74716a" fillOpacity={0.1} />
+                <Radar name="XGBoost" dataKey="xgb" stroke="#2ee59d" fill="#2ee59d" fillOpacity={0.18} />
+                <Radar name="Random Forest" dataKey="rf" stroke="#4da6ff" fill="#4da6ff" fillOpacity={0.14} />
+                <Radar name="Linear Reg." dataKey="lr" stroke="#94a3b8" fill="#94a3b8" fillOpacity={0.1} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
               </RadarChart>
             </ResponsiveContainer>
@@ -583,10 +587,10 @@ function ModelTab() {
           <DataBlock query={features} label="Loading features">
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={features.data} layout="vertical" margin={{ left: 16, right: 24 }}>
-                <CartesianGrid stroke="#e6e4df" horizontal={false} />
-                <XAxis type="number" tickFormatter={value => `${value}%`} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#74716a" }} />
-                <YAxis type="category" dataKey="feature" width={120} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#403f3a" }} />
-                <Tooltip formatter={value => `${value}%`} contentStyle={{ border: "1px solid #ddd8ce", borderRadius: 8 }} />
+                <CartesianGrid stroke="#334155" horizontal={false} />
+                <XAxis type="number" tickFormatter={value => `${value}%`} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis type="category" dataKey="feature" width={120} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#cbd5e1" }} />
+                <Tooltip formatter={value => `${value}%`} contentStyle={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(15,23,42,0.9)", backdropFilter: "blur(10px)", borderRadius: 8 }} />
                 <Bar dataKey="importance" name="Importance" radius={[0, 4, 4, 0]}>
                   {features.data?.map(feature => <Cell key={feature.feature} fill={featureColor(feature.type)} />)}
                 </Bar>
@@ -705,6 +709,94 @@ function PredictionsTab() {
   );
 }
 
+
+function DistrictTab() {
+  const zones = useAPI("/zones");
+  const [district, setDistrict] = useState("");
+  
+  useEffect(() => {
+    if (zones.data?.length && !district) {
+      setDistrict(zones.data[0].name);
+    }
+  }, [zones.data, district]);
+
+  const query = district ? `?district=${encodeURIComponent(district)}` : "";
+  const trend = useAPI(district ? `/district_trend${query}` : null);
+  const crimes = useAPI(district ? `/district_crimes${query}` : null);
+  const insights = useAPI(district ? `/district_insights${query}` : null);
+
+  return (
+    <main className="page">
+      <div className="toolbar">
+        <div>
+          <div className="eyebrow">District Profiler</div>
+          <h1>Insights & Recommendations</h1>
+        </div>
+        <div className="table-controls">
+          <select 
+            value={district} 
+            onChange={e => setDistrict(e.target.value)}
+            disabled={zones.loading}
+          >
+            {zones.loading ? <option>Loading...</option> : null}
+            {(zones.data || []).map(z => (
+              <option value={z.name} key={z.name}>{z.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="dashboard-grid">
+        <Card className="span-12" style={{ border: '1px solid rgba(96, 165, 250, 0.4)', background: 'rgba(15, 23, 42, 0.8)' }}>
+          <SectionHeader title="Automated AI Analysis" eyebrow="Actionable Insights" />
+          <DataBlock query={insights} label="Generating insights...">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {(insights.data || []).map((text, i) => (
+                <div key={i} style={{ padding: '12px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '8px', borderLeft: '4px solid var(--neon-blue)', color: 'var(--ink)' }}>
+                  {text}
+                </div>
+              ))}
+            </div>
+          </DataBlock>
+        </Card>
+
+        <Card className="span-7">
+          <SectionHeader title="Historical Crime Trend" eyebrow={district || "Select District"} />
+          <DataBlock query={trend} label="Loading trend data...">
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={trend.data} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="#334155" vertical={false} />
+                <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <Tooltip content={<ChartTooltip />} />
+                <Line type="monotone" dataKey="actual" name="Actual" stroke="#4da6ff" strokeWidth={3} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="predicted" name="Predicted" stroke="#ff4f4f" strokeWidth={3} dot={{ r: 3 }} strokeDasharray="6 4" />
+              </LineChart>
+            </ResponsiveContainer>
+          </DataBlock>
+        </Card>
+
+        <Card className="span-5">
+          <SectionHeader title="Top Crime Types" eyebrow={district || "Select District"} />
+          <DataBlock query={crimes} label="Loading crime types...">
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={crimes.data} layout="vertical" margin={{ left: 24, right: 16 }}>
+                <CartesianGrid stroke="#334155" horizontal={false} />
+                <XAxis type="number" tickFormatter={fmtCompact} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <YAxis type="category" dataKey="type" width={110} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#cbd5e1" }} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar dataKey="count" name="Count" radius={[0, 4, 4, 0]}>
+                  {crimes.data?.map((_, i) => <Cell key={i} fill={BAR_COLORS[i % BAR_COLORS.length]} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </DataBlock>
+        </Card>
+      </div>
+    </main>
+  );
+}
+
 function AppChrome({ tab, setTab, summary, children }) {
   return (
     <div className="app-shell">
@@ -762,6 +854,7 @@ export default function App() {
         {tab === "Overview" && <OverviewTab />}
         {tab === "Heatmap" && <HeatmapTab />}
         {tab === "Trends" && <TrendsTab />}
+        {tab === "District" && <DistrictTab />}
         {tab === "Model" && <ModelTab />}
         {tab === "Predictions" && <PredictionsTab />}
       </AppChrome>
@@ -773,19 +866,23 @@ function Style() {
   return (
     <style>{`
       :root {
-        --bg: #f5f4f0;
-        --panel: #ffffff;
-        --panel-2: #fbfaf7;
-        --ink: #1f2528;
-        --muted: #74716a;
-        --soft: #aaa49a;
-        --line: #ddd8ce;
-        --line-soft: #ece8df;
-        --nav: #13202b;
-        --blue: #2878bd;
-        --red: #d94a3a;
-        --green: #55a044;
-        --orange: #ef9f27;
+        --bg: #0b0f19;
+        --panel: rgba(17, 24, 39, 0.7);
+        --panel-2: rgba(31, 41, 55, 0.6);
+        --ink: #f3f4f6;
+        --muted: #9ca3af;
+        --soft: #6b7280;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-soft: rgba(255, 255, 255, 0.04);
+        --nav: rgba(11, 15, 25, 0.85);
+        --blue: #3b82f6;
+        --neon-blue: #60a5fa;
+        --red: #ef4444;
+        --neon-red: #f87171;
+        --green: #10b981;
+        --neon-green: #34d399;
+        --orange: #f59e0b;
+        --neon-orange: #fbbf24;
       }
 
       * { box-sizing: border-box; }
@@ -796,14 +893,15 @@ function Style() {
         font-family: Inter, "Segoe UI", Arial, sans-serif;
       }
       button, input, select { font: inherit; }
-      button { cursor: pointer; }
+      button { cursor: pointer; transition: all 0.2s ease; }
 
       .app-shell {
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         background:
-          linear-gradient(180deg, rgba(19,32,43,0.04), rgba(19,32,43,0) 220px),
+          radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+          radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.08), transparent 25%),
           var(--bg);
       }
 
@@ -819,7 +917,8 @@ function Style() {
         position: sticky;
         top: 0;
         z-index: 10;
-        box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 1px 0 var(--line) inset, 0 4px 20px rgba(0, 0, 0, 0.3);
       }
 
       .brand-block, .tabs, .hero-stats, .toolbar, .table-controls {
@@ -833,18 +932,19 @@ function Style() {
         border-radius: 8px;
         display: grid;
         place-items: center;
-        background: var(--red);
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4);
         color: white;
         font-size: 12px;
         font-weight: 800;
       }
-      .brand-title { font-size: 15px; font-weight: 800; }
-      .brand-subtitle { font-size: 11px; color: #9fb1bf; margin-top: 2px; }
+      .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+      .brand-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
       .live-pill {
         font-size: 11px;
-        color: #bfe7c0;
-        background: rgba(85,160,68,0.18);
-        border: 1px solid rgba(191,231,192,0.22);
+        color: var(--neon-green);
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
         padding: 4px 8px;
         border-radius: 999px;
       }
@@ -852,22 +952,27 @@ function Style() {
       .tabs {
         gap: 4px;
         padding: 5px;
-        background: rgba(255,255,255,0.06);
+        background: rgba(255,255,255,0.04);
         border-radius: 8px;
+        border: 1px solid var(--line-soft);
       }
       .tabs button {
         border: 0;
         background: transparent;
-        color: #b9c5cf;
+        color: var(--muted);
         padding: 8px 13px;
         border-radius: 6px;
         font-size: 12px;
         font-weight: 700;
       }
+      .tabs button:hover {
+        color: var(--ink);
+      }
       .tabs button.active {
-        background: white;
-        color: var(--nav);
-        box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        border: 1px solid rgba(255,255,255,0.05);
       }
 
       .hero-strip {
@@ -881,12 +986,16 @@ function Style() {
         margin: 2px 0 0;
         font-size: 28px;
         line-height: 1.15;
+        background: linear-gradient(90deg, #fff, #9ca3af);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
       .eyebrow {
-        color: var(--muted);
+        color: var(--neon-blue);
         font-size: 11px;
         font-weight: 800;
         text-transform: uppercase;
+        letter-spacing: 1px;
       }
       .hero-stats {
         gap: 8px;
@@ -897,7 +1006,8 @@ function Style() {
         padding: 7px 10px;
         border-radius: 999px;
         border: 1px solid var(--line);
-        background: rgba(255,255,255,0.72);
+        background: var(--panel);
+        backdrop-filter: blur(8px);
         color: var(--muted);
         font-size: 12px;
         font-weight: 700;
@@ -923,10 +1033,16 @@ function Style() {
 
       .card {
         background: var(--panel);
-        border: 1px solid var(--line-soft);
-        border-radius: 8px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
         padding: 18px;
-        box-shadow: 0 1px 2px rgba(24,28,33,0.04), 0 16px 32px rgba(24,28,33,0.03);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 10px 15px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.05);
       }
       .card-tight { padding: 0; overflow: hidden; }
       .section-header {
@@ -940,6 +1056,7 @@ function Style() {
         margin: 2px 0 0;
         font-size: 15px;
         line-height: 1.25;
+        font-weight: 600;
       }
 
       .metric {
@@ -953,12 +1070,13 @@ function Style() {
         position: absolute;
         inset: 0 auto 0 0;
         width: 4px;
-        background: var(--blue);
+        background: var(--neon-blue);
+        box-shadow: 0 0 10px var(--neon-blue);
       }
-      .metric-red::before { background: var(--red); }
-      .metric-orange::before { background: var(--orange); }
-      .metric-green::before { background: var(--green); }
-      .metric-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+      .metric-red::before { background: var(--neon-red); box-shadow: 0 0 10px var(--neon-red); }
+      .metric-orange::before { background: var(--neon-orange); box-shadow: 0 0 10px var(--neon-orange); }
+      .metric-green::before { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+      .metric-label { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: 0.5px; text-transform: uppercase; }
       .metric-value { font-size: 28px; line-height: 1.1; margin-top: 14px; font-weight: 850; }
       .metric-sub { color: var(--soft); font-size: 12px; margin-top: 6px; }
 
@@ -974,36 +1092,41 @@ function Style() {
         text-align: center;
       }
       .spinner {
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
-        border: 2px solid #d8e5ef;
-        border-top-color: var(--blue);
+        border: 2px solid rgba(255,255,255,0.1);
+        border-top-color: var(--neon-blue);
         animation: spin 0.8s linear infinite;
       }
       @keyframes spin { to { transform: rotate(360deg); } }
-      .error-box { color: #a3261d; }
+      .error-box { color: var(--neon-red); }
       .ghost-button {
         border: 1px solid var(--line);
-        background: white;
+        background: rgba(255,255,255,0.05);
         color: var(--ink);
         border-radius: 6px;
         padding: 7px 13px;
         font-weight: 750;
         font-size: 12px;
       }
-      .ghost-button.danger { border-color: #e4b5ae; color: #a3261d; }
+      .ghost-button:hover {
+        background: rgba(255,255,255,0.1);
+      }
+      .ghost-button.danger { border-color: rgba(239,68,68,0.3); color: var(--neon-red); }
 
       .chart-tooltip {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        background: white;
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(8px);
         border: 1px solid var(--line);
         border-radius: 8px;
         padding: 9px 11px;
-        box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.3);
         font-size: 12px;
+        color: var(--ink);
       }
 
       .rank-list { display: flex; flex-direction: column; gap: 12px; }
@@ -1012,6 +1135,12 @@ function Style() {
         grid-template-columns: minmax(132px, 1.2fr) minmax(80px, 1fr) 54px 66px;
         align-items: center;
         gap: 10px;
+        padding: 8px;
+        border-radius: 8px;
+        transition: background 0.2s;
+      }
+      .rank-row:hover {
+        background: rgba(255,255,255,0.03);
       }
       .rank-name { min-width: 0; }
       .rank-name strong {
@@ -1031,14 +1160,15 @@ function Style() {
         padding: 4px 9px;
         font-size: 11px;
         font-weight: 850;
+        border: 1px solid rgba(255,255,255,0.1);
       }
       .progress {
-        height: 7px;
+        height: 6px;
         border-radius: 999px;
-        background: #ede9e1;
+        background: rgba(255,255,255,0.1);
         overflow: hidden;
       }
-      .progress div { height: 100%; border-radius: inherit; }
+      .progress div { height: 100%; border-radius: inherit; transition: width 0.5s ease; }
 
       .map-layout {
         display: grid;
@@ -1049,7 +1179,7 @@ function Style() {
       .side-panel { display: flex; flex-direction: column; gap: 16px; }
       .heatmap-card {
         background:
-          linear-gradient(135deg, rgba(217,74,58,0.05), rgba(40,120,189,0.04) 42%, rgba(20,138,102,0.05)),
+          linear-gradient(135deg, rgba(239,68,68,0.05), rgba(59,130,246,0.05) 42%, rgba(16,185,129,0.05)),
           var(--panel);
       }
       .heat-summary {
@@ -1074,7 +1204,7 @@ function Style() {
       }
       .heat-controls select {
         border: 1px solid var(--line);
-        background: white;
+        background: rgba(15, 23, 42, 0.8);
         border-radius: 7px;
         padding: 6px 10px;
         font-size: 12px;
@@ -1083,7 +1213,7 @@ function Style() {
       }
       .heat-summary span {
         border: 1px solid var(--line-soft);
-        background: rgba(255,255,255,0.72);
+        background: rgba(255,255,255,0.05);
         border-radius: 999px;
         padding: 6px 9px;
         color: var(--muted);
@@ -1098,8 +1228,8 @@ function Style() {
         margin-bottom: 14px;
       }
       .heat-leader {
-        border: 1px solid var(--line-soft);
-        background: rgba(255,255,255,0.82);
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
         border-radius: 8px;
         min-height: 76px;
         padding: 12px;
@@ -1108,11 +1238,12 @@ function Style() {
         gap: 10px;
         align-items: center;
         text-align: left;
-        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s;
       }
       .heat-leader:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 24px rgba(24,28,33,0.11);
+        transform: translateY(-4px);
+        box-shadow: 0 14px 24px rgba(0,0,0,0.3);
+        background: rgba(255,255,255,0.06);
       }
       .leader-rank {
         width: 32px;
@@ -1120,8 +1251,9 @@ function Style() {
         border-radius: 8px;
         display: grid;
         place-items: center;
-        background: var(--nav);
-        color: white;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--ink);
         font-size: 12px;
         font-weight: 900;
       }
@@ -1156,7 +1288,7 @@ function Style() {
       }
       .risk-tile {
         min-height: 54px;
-        border: 1px solid rgba(255,255,255,0.56);
+        border: 1px solid rgba(255,255,255,0.1);
         border-radius: 7px;
         color: var(--tile-text);
         padding: 8px;
@@ -1169,18 +1301,18 @@ function Style() {
         overflow: hidden;
         background: var(--tile-bg);
         box-shadow:
-          inset 0 0 0 1px rgba(255,255,255,0.28),
-          0 8px 18px rgba(24,28,33,0.07);
-        transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+          inset 0 0 0 1px rgba(255,255,255,0.05),
+          0 4px 10px rgba(0,0,0,0.2);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       }
       .risk-tile::before {
         content: "";
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(145deg, rgba(255,255,255,0.58), rgba(255,255,255,0.08)),
+          linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.02)),
           var(--tile-color);
-        opacity: calc(var(--tile-alpha) * 0.72);
+        opacity: calc(var(--tile-alpha) * 0.4);
       }
       .risk-tile::after {
         content: "";
@@ -1191,22 +1323,24 @@ function Style() {
         height: 52px;
         border-radius: 50%;
         background: var(--tile-color);
-        opacity: 0.16;
+        opacity: 0.25;
+        filter: blur(8px);
       }
       .tile-xl { grid-column: span 3; grid-row: span 2; }
       .tile-lg { grid-column: span 2; grid-row: span 2; }
       .tile-md { grid-column: span 2; }
       .tile-sm { grid-column: span 1; }
       .risk-tile:hover, .risk-tile.selected {
-        transform: translateY(-2px);
-        box-shadow: 0 18px 30px rgba(24,28,33,0.18);
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.4), 0 0 0 1px var(--tile-color);
         z-index: 2;
       }
       .risk-tile.selected {
-        outline: 3px solid rgba(19,32,43,0.28);
+        outline: 2px solid var(--neon-blue);
+        outline-offset: 2px;
       }
       .tile-rank {
-        color: rgba(31,37,40,0.52);
+        color: rgba(255,255,255,0.6);
         font-size: 10px;
         font-weight: 900;
         position: relative;
@@ -1222,6 +1356,8 @@ function Style() {
         font-weight: 850;
         position: relative;
         z-index: 1;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.8);
       }
       .tile-state {
         display: block;
@@ -1229,7 +1365,7 @@ function Style() {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: rgba(31,37,40,0.62);
+        color: rgba(255,255,255,0.7);
         font-size: 9px;
         font-weight: 800;
         position: relative;
@@ -1245,9 +1381,10 @@ function Style() {
         z-index: 1;
       }
       .tile-value {
-        color: rgba(31,37,40,0.72);
+        color: rgba(255,255,255,0.9);
         font-size: 11px;
         font-weight: 900;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
       }
       .tile-risk {
         max-width: 58px;
@@ -1255,7 +1392,8 @@ function Style() {
         text-overflow: ellipsis;
         white-space: nowrap;
         border-radius: 999px;
-        background: rgba(255,255,255,0.58);
+        background: rgba(0,0,0,0.4);
+        border: 1px solid rgba(255,255,255,0.1);
         color: var(--tile-text);
         font-size: 9px;
         font-weight: 900;
@@ -1276,18 +1414,21 @@ function Style() {
         font-weight: 800;
       }
       .heat-scale div {
-        height: 9px;
+        height: 8px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #55a044, #ef9f27, #d94a3a);
+        background: linear-gradient(90deg, var(--neon-green), var(--neon-orange), var(--neon-red));
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
       }
       .detail-stack { display: flex; flex-direction: column; gap: 14px; }
-      .detail-stack h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.15; }
+      .detail-stack h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.15; color: #fff; }
       .detail-row {
         display: flex;
         justify-content: space-between;
         gap: 12px;
         color: var(--muted);
         font-size: 13px;
+        border-bottom: 1px solid var(--line-soft);
+        padding-bottom: 8px;
       }
       .detail-row strong { color: var(--ink); text-align: right; }
       .detail-caption { color: var(--muted); font-size: 12px; font-weight: 750; margin-bottom: 8px; }
@@ -1303,7 +1444,7 @@ function Style() {
       .segmented {
         display: flex;
         gap: 4px;
-        background: white;
+        background: rgba(255,255,255,0.03);
         border: 1px solid var(--line-soft);
         border-radius: 8px;
         padding: 4px;
@@ -1317,42 +1458,50 @@ function Style() {
         font-size: 12px;
         font-weight: 800;
       }
-      .segmented button.active { background: var(--nav); color: white; }
+      .segmented button:hover { color: var(--ink); }
+      .segmented button.active { background: rgba(255,255,255,0.1); color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 
       .model-card { position: relative; }
-      .model-card.best { border-color: rgba(40,120,189,0.55); box-shadow: 0 0 0 3px rgba(40,120,189,0.08); }
+      .model-card.best { border-color: rgba(96, 165, 250, 0.4); box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.2), 0 8px 24px rgba(0,0,0,0.3); }
       .model-title {
         display: flex;
         align-items: center;
         justify-content: space-between;
         margin-bottom: 16px;
       }
-      .model-title h3 { margin: 0; font-size: 16px; }
+      .model-title h3 { margin: 0; font-size: 16px; color: #fff; }
       .model-title span {
-        background: #eaf3fb;
-        color: #1f5f96;
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--neon-blue);
         border-radius: 999px;
         padding: 4px 8px;
         font-size: 11px;
         font-weight: 850;
+        border: 1px solid rgba(59, 130, 246, 0.3);
       }
 
       .table-controls { gap: 8px; }
       .table-controls input, .table-controls select {
         height: 38px;
         border: 1px solid var(--line);
-        background: white;
+        background: rgba(15, 23, 42, 0.8);
         border-radius: 7px;
         padding: 0 12px;
         color: var(--ink);
+        transition: border-color 0.2s;
+      }
+      .table-controls input:focus, .table-controls select:focus {
+        border-color: var(--neon-blue);
+        outline: none;
       }
       .table-controls input { min-width: 260px; }
       .table-meta {
         padding: 12px 16px;
-        border-bottom: 1px solid var(--line-soft);
+        border-bottom: 1px solid var(--line);
         color: var(--muted);
         font-size: 12px;
         font-weight: 750;
+        background: rgba(0,0,0,0.2);
       }
       .table-wrap { overflow: auto; max-height: calc(100vh - 260px); }
       table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; }
@@ -1360,13 +1509,15 @@ function Style() {
         position: sticky;
         top: 0;
         z-index: 1;
-        background: #f8f6f1;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(8px);
         color: var(--muted);
         font-size: 11px;
         text-align: left;
         text-transform: uppercase;
-        padding: 11px 14px;
+        padding: 12px 14px;
         border-bottom: 1px solid var(--line);
+        letter-spacing: 0.5px;
       }
       td {
         padding: 12px 14px;
@@ -1374,8 +1525,9 @@ function Style() {
         font-size: 13px;
         vertical-align: middle;
       }
-      tbody tr:hover { background: #fbfaf7; }
-      td strong { display: block; }
+      tbody tr { transition: background 0.2s; }
+      tbody tr:hover { background: rgba(255,255,255,0.03); }
+      td strong { display: block; color: #fff; }
       td span { display: block; color: var(--soft); font-size: 11px; margin-top: 3px; }
       .numeric { text-align: right; font-variant-numeric: tabular-nums; }
       .emphasis { font-weight: 850; }
@@ -1398,9 +1550,9 @@ function Style() {
         justify-content: space-between;
         gap: 16px;
         padding: 12px 32px;
-        background: white;
-        border-top: 1px solid var(--line-soft);
-        color: var(--muted);
+        background: var(--nav);
+        border-top: 1px solid var(--line);
+        color: var(--soft);
         font-size: 12px;
       }
 
