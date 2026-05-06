@@ -20,7 +20,7 @@ import {
   YAxis,
 } from "recharts";
 
-const API = "http://13.202.137.67:5000/api";
+const API = `http://${window.location.hostname}:5000/api`;
 const TABS = ["Overview", "Heatmap", "Trends", "District", "Model", "Predictions"];
 const TOTAL_CRIME_KEY = "TOTAL IPC CRIMES";
 
